@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      outreach_prospects: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          data: Json
+          id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       quote_requests: {
         Row: {
           business: string | null
@@ -156,6 +180,7 @@ export type Database = {
         Args: { p_reviewer_ip: unknown }
         Returns: boolean
       }
+      has_outreach_access: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

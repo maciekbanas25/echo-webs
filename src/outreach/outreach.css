@@ -1,0 +1,65 @@
+/* Utilities the board brings from echo-hub's theme, scoped to the outreach
+   page so they never touch the public site. */
+.outreach-root {
+  --ob-brand: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(189 94% 43%) 100%);
+  --ob-income: 160 84% 45%;
+  --ob-expense: 350 84% 62%;
+  font-family: "Satoshi", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.outreach-root .font-display {
+  font-family: "Clash Display", "Satoshi", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.outreach-root .glass {
+  background: linear-gradient(180deg, hsl(225 12% 11% / 0.75) 0%, hsl(225 12% 8% / 0.75) 100%);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsl(220 13% 22% / 0.7);
+  box-shadow: var(--shadow-card);
+}
+
+.outreach-root .glass-hover {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s ease;
+}
+.outreach-root .glass-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px hsl(213 94% 68% / 0.25);
+  border-color: hsl(217 91% 60% / 0.5);
+}
+
+.outreach-root .bg-gradient-brand {
+  background-image: var(--ob-brand);
+}
+.outreach-root .text-gradient {
+  background: var(--ob-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.outreach-root .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.outreach-root .text-income {
+  color: hsl(var(--ob-income));
+}
+.outreach-root .bg-income\/15 {
+  background-color: hsl(var(--ob-income) / 0.15);
+}
+.outreach-root .text-expense {
+  color: hsl(var(--ob-expense));
+}
+.outreach-root .bg-expense\/10 {
+  background-color: hsl(var(--ob-expense) / 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outreach-root .glass-hover,
+  .outreach-root .glass-hover:hover {
+    transition: none;
+    transform: none;
+  }
+}

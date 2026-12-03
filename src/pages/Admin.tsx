@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -90,14 +90,19 @@ const Admin = () => {
       }
       setUserId(session.user.id);
 
-      const { data: roleData, error: roleError } = await supabase
+      const { data: roleRows, error: roleError } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", session.user.id)
-        .eq("role", "admin")
-        .single();
+        .eq("user_id", session.user.id);
+      const roles = (roleRows ?? []).map((r) => r.role);
 
-      if (roleError || !roleData) {
+      // Callers (moderator role) only get the outreach board.
+      if (!roleError && !roles.includes("admin") && roles.includes("moderator")) {
+        navigate("/admin/outreach", { replace: true });
+        return;
+      }
+
+      if (roleError || !roles.includes("admin")) {
         setIsLoading(false);
         toast({
           title: "Access Denied",
@@ -260,10 +265,15 @@ const Admin = () => {
               <p className="text-xs text-muted-foreground">EchoWebs Admin</p>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/outreach">Outreach</Link>
+          </Button>
           <Button onClick={handleSignOut} variant="outline" size="sm">
             <LogOut className="mr-2 h-4 w-4" />
             Sign Out
           </Button>
+          </div>
         </div>
       </header>
 

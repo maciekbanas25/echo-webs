@@ -13,24 +13,28 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // Only one known destination is accepted, so ?next can't redirect off-site.
+  const target =
+    new URLSearchParams(window.location.search).get("next") === "outreach" ? "/admin/outreach" : "/admin";
+
   useEffect(() => {
     // Already signed in? Go straight to the dashboard.
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate("/admin");
+        navigate(target);
       }
     };
     checkAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && event === "SIGNED_IN") {
-        navigate("/admin");
+        navigate(target);
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, target]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();

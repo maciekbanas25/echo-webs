@@ -31,6 +31,7 @@ const Restaurant = lazy(() => import("./pages/Restaurant"));
 const BeautySalon = lazy(() => import("./pages/BeautySalon"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Admin = lazy(() => import("./pages/Admin"));
+const OutreachAdmin = lazy(() => import("./pages/OutreachAdmin"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -60,6 +61,7 @@ const AnimatedRoutes = () => {
         <Route path="/beauty-salon" element={<BeautySalon />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/outreach" element={<OutreachAdmin />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/preview/:slug" element={<Preview />} />
