@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Prospect } from "@/outreach/types";
 import { buildBackup, parseBackup } from "@/outreach/lib/storage";
 import { csvToProspects, downloadFile, prospectsToCsv } from "@/outreach/lib/csv";
+import { IconChevron } from "./icons";
 
 interface Props {
   prospects: Prospect[];
@@ -63,8 +64,8 @@ export default function DataMenu({ prospects, onReplaceAll, onMergeImport }: Pro
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen((v) => !v)} className="glass glass-hover rounded-xl px-4 py-2.5 text-sm font-semibold">
-        Data ▾
+      <button onClick={() => setOpen((v) => !v)} className="ob-btn" aria-expanded={open}>
+        Data <IconChevron className={`h-3.5 w-3.5 opacity-70 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       <AnimatePresence>
@@ -76,14 +77,16 @@ export default function DataMenu({ prospects, onReplaceAll, onMergeImport }: Pro
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.97 }}
               transition={{ duration: 0.18 }}
-              className="glass absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl p-1.5 shadow-intense"
+              className="ob-panel absolute left-0 z-50 mt-2 w-72 overflow-hidden rounded-xl p-1.5 backdrop-blur-xl sm:left-auto sm:right-0"
             >
+              <p className="ob-kicker px-3 pb-1 pt-2">Backup</p>
               <Item onClick={exportJson}>Export JSON (backup)</Item>
               <Item onClick={() => jsonInput.current?.click()}>Import JSON (restore)</Item>
-              <div className="my-1 border-t border-border" />
+              <div className="mx-2 my-1.5 border-t border-white/[0.06]" />
+              <p className="ob-kicker px-3 pb-1 pt-1">Spreadsheet</p>
               <Item onClick={exportCsv}>Export CSV (PROSPECTS_TRACKER format)</Item>
               <Item onClick={() => csvInput.current?.click()}>Import CSV (merge)</Item>
-              <div className="my-1 border-t border-border" />
+              <div className="mx-2 my-1.5 border-t border-white/[0.06]" />
               <button onClick={clearAll} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-expense transition-colors hover:bg-expense/10">
                 Clear all data…
               </button>
@@ -97,7 +100,7 @@ export default function DataMenu({ prospects, onReplaceAll, onMergeImport }: Pro
 
       <AnimatePresence>
         {msg && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="glass fixed bottom-6 right-6 z-[70] max-w-xs rounded-xl px-4 py-3 text-sm shadow-intense">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="ob-panel fixed bottom-6 right-6 z-[70] max-w-xs rounded-xl px-4 py-3 text-sm backdrop-blur-xl">
             {msg}
           </motion.div>
         )}
@@ -108,7 +111,7 @@ export default function DataMenu({ prospects, onReplaceAll, onMergeImport }: Pro
 
 function Item({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground">
+    <button onClick={onClick} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-foreground/80 transition-colors hover:bg-white/[0.05] hover:text-foreground">
       {children}
     </button>
   );

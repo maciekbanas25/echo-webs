@@ -7,6 +7,7 @@ import { formatDate, formatGBP, isDueToday, todayISO } from "@/outreach/lib/form
 import ProspectForm from "./ProspectForm";
 import DataMenu from "./DataMenu";
 import ClientFinder from "./ClientFinder";
+import { IconArrow, IconPlus, IconSearch, IconX } from "./icons";
 import type { NewProspect } from "@/outreach/hooks/useProspects";
 
 const STATUS_ACCENT: Record<Status, string> = {
@@ -60,21 +61,30 @@ export default function Pipeline() {
     return (
       <>
         <Header onAdd={openAdd} onFind={() => setFinderOpen(true)} prospects={prospects} onReplaceAll={replaceAll} onMergeImport={mergeImport} view={view} setView={setView} />
-        <div className="glass mt-8 flex flex-col items-center rounded-2xl px-6 py-20 text-center">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-brand text-2xl shadow-glow">🎯</div>
-          <h2 className="font-display text-2xl font-bold">Build your pipeline</h2>
-          <p className="mt-2 max-w-md text-muted-foreground">
-            Auto-find local businesses with no website, or add them yourself — then drag them across
-            the board as you contact and close them.
+        <div className="ob-panel relative mt-8 overflow-hidden rounded-3xl px-6 py-14 sm:px-12 sm:py-20">
+          <div className="pointer-events-none absolute -right-10 top-1/2 hidden -translate-y-1/2 gap-2 opacity-60 md:flex">
+            {STATUSES.slice(0, 5).map((s, i) => (
+              <div key={s} className="h-40 w-24 rounded-xl border border-white/[0.06] bg-white/[0.02]" style={{ transform: `translateY(${(i % 2) * 18}px)` }}>
+                <div className="h-0.5 rounded-t-xl" style={{ background: STATUS_ACCENT[s] }} />
+              </div>
+            ))}
+          </div>
+          <p className="ob-kicker">Empty board</p>
+          <h2 className="mt-3 max-w-lg font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+            Find the first businesses to call.
+          </h2>
+          <p className="mt-4 max-w-md text-muted-foreground">
+            Search a town for local businesses with no website, or add one yourself. Then drag each one
+            across the board as you contact and close it.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button onClick={() => setFinderOpen(true)} className="rounded-xl bg-gradient-brand px-5 py-3 font-bold text-white shadow-glow transition-transform hover:scale-[1.03]">
-              🔍 Find clients
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button onClick={() => setFinderOpen(true)} className="ob-cta px-5 py-3">
+              <IconSearch /> Find clients
             </button>
-            <button onClick={openAdd} className="glass glass-hover rounded-xl px-5 py-3 font-semibold">
-              + Add manually
+            <button onClick={openAdd} className="ob-btn px-5 py-3">
+              <IconPlus /> Add manually
             </button>
-            <button onClick={() => replaceAll(sampleProspects())} className="glass glass-hover rounded-xl px-5 py-3 font-semibold">
+            <button onClick={() => replaceAll(sampleProspects())} className="px-2 py-3 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
               Load sample data
             </button>
           </div>
@@ -120,31 +130,36 @@ function Header({
   view: "board" | "table";
   setView: (v: "board" | "table") => void;
 }) {
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="inline-flex items-center gap-1 rounded-full glass p-1">
-        {(["board", "table"] as const).map((v) => (
-          <button
-            key={v}
-            onClick={() => setView(v)}
-            className={`relative rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition-colors ${
-              view === v ? "text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {view === v && (
-              <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-white/15" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
-            )}
-            <span className="relative z-10">{v}</span>
-          </button>
-        ))}
-      </div>
-      <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+        <p className="ob-kicker">{today}</p>
+        <h1 className="mt-2 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl">Pipeline</h1>
+      </motion.div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="mr-auto inline-flex items-center gap-0.5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1 lg:mr-2">
+          {(["board", "table"] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={`relative rounded-lg px-3.5 py-1.5 text-sm font-medium capitalize transition-colors ${
+                view === v ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {view === v && (
+                <motion.span layoutId="view-pill" className="absolute inset-0 rounded-lg bg-white/[0.08] ring-1 ring-white/10" transition={{ type: "spring", stiffness: 400, damping: 32 }} />
+              )}
+              <span className="relative z-10">{v}</span>
+            </button>
+          ))}
+        </div>
         <DataMenu prospects={prospects} onReplaceAll={onReplaceAll} onMergeImport={onMergeImport} />
-        <button onClick={onFind} className="glass glass-hover rounded-xl px-4 py-2.5 text-sm font-semibold">
-          🔍 Find clients
+        <button onClick={onFind} className="ob-btn flex-1 sm:flex-none">
+          <IconSearch /> Find clients
         </button>
-        <button onClick={onAdd} className="rounded-xl bg-gradient-brand px-4 py-2.5 text-sm font-bold text-white shadow-glow transition-transform hover:scale-[1.03]">
-          + Add prospect
+        <button onClick={onAdd} className="ob-cta flex-1 sm:flex-none">
+          <IconPlus /> Add prospect
         </button>
       </div>
     </div>
@@ -152,28 +167,43 @@ function Header({
 }
 
 function StatsBar({ stats }: { stats: { total: number; active: number; due: number; pipelineValue: number; wonValue: number } }) {
-  const cards = [
+  const small = [
     { label: "Prospects", value: String(stats.total), accent: "text-foreground" },
-    { label: "Active", value: String(stats.active), accent: "text-primary" },
-    { label: "Follow-ups due", value: String(stats.due), accent: stats.due > 0 ? "text-amber-400" : "text-muted-foreground" },
-    { label: "Pipeline value", value: formatGBP(stats.pipelineValue), accent: "text-gradient" },
+    { label: "Active", value: String(stats.active), accent: "text-foreground" },
     { label: "Won", value: formatGBP(stats.wonValue), accent: "text-income" },
   ];
   return (
-    <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {cards.map((c, i) => (
-        <motion.div
-          key={c.label}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: i * 0.05 }}
-          className="glass rounded-xl p-4"
-        >
-          <p className="text-xs font-medium text-muted-foreground">{c.label}</p>
-          <p className={`mt-1 font-display text-2xl font-bold tabular ${c.accent}`}>{c.value}</p>
-        </motion.div>
-      ))}
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+      className="ob-panel mt-7 grid grid-cols-2 overflow-hidden rounded-2xl sm:grid-cols-[1.4fr_1fr] lg:grid-cols-[1.5fr_1.1fr_repeat(3,1fr)]"
+    >
+      <div className="relative px-5 py-5 sm:px-6">
+        <div className="pointer-events-none absolute -left-10 -top-16 h-40 w-56 rounded-full bg-[hsl(205_96%_55%/0.14)] blur-3xl" />
+        <p className="ob-kicker">Pipeline value</p>
+        <p className="mt-2 font-display text-3xl font-semibold leading-none tracking-tight tabular text-gradient sm:text-[2.75rem]">
+          {formatGBP(stats.pipelineValue)}
+        </p>
+      </div>
+      <div className="border-l border-white/[0.06] px-5 py-5 sm:px-6">
+        <p className="ob-kicker flex items-center gap-2">
+          {stats.due > 0 && <span className="ob-pulse h-1.5 w-1.5 rounded-full bg-[hsl(38_95%_60%)]" />}
+          Follow-ups due
+        </p>
+        <p className={`mt-2 font-display text-3xl font-semibold leading-none tabular sm:text-4xl ${stats.due > 0 ? "ob-due" : "text-muted-foreground"}`}>
+          {stats.due}
+        </p>
+      </div>
+      <div className="col-span-full grid grid-cols-3 border-t border-white/[0.06] lg:col-span-3 lg:border-t-0">
+        {small.map((c, i) => (
+          <div key={c.label} className={`px-5 py-4 sm:px-6 lg:py-5 ${i > 0 ? "border-l border-white/[0.06]" : "lg:border-l lg:border-white/[0.06]"}`}>
+            <p className="ob-kicker">{c.label}</p>
+            <p className={`mt-2 font-display text-2xl font-semibold leading-none tabular ${c.accent}`}>{c.value}</p>
+          </div>
+        ))}
+      </div>
+    </motion.div>
   );
 }
 
@@ -192,12 +222,15 @@ function Board({
   const [overCol, setOverCol] = useState<Status | null>(null);
 
   return (
-    <div className="mt-5 flex gap-3 overflow-x-auto pb-4">
-      {STATUSES.map((status) => {
+    <div className="ob-scroll -mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8">
+      {STATUSES.map((status, colIndex) => {
         const items = prospects.filter((p) => p.status === status);
         const isOver = overCol === status;
         return (
-          <div
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12 + colIndex * 0.045, ease: [0.22, 1, 0.36, 1] }}
             key={status}
             onDragOver={(e) => {
               e.preventDefault();
@@ -211,18 +244,29 @@ function Board({
               setDragId(null);
               setOverCol(null);
             }}
-            className={`flex w-64 shrink-0 flex-col rounded-2xl border p-2 transition-colors ${
-              isOver ? "border-primary/60 bg-primary/5" : "border-border/50 bg-card/40"
+            className={`relative flex w-[17rem] shrink-0 flex-col rounded-2xl border p-2 transition-[border-color,background-color,box-shadow] duration-200 ${
+              isOver
+                ? "border-[hsl(213_94%_62%/0.6)] bg-[hsl(213_94%_62%/0.06)] shadow-[0_0_0_4px_hsl(213_94%_62%/0.08)]"
+                : "border-white/[0.06] bg-white/[0.015]"
             }`}
           >
-            <div className="flex items-center justify-between px-2 py-2">
+            <div
+              className="pointer-events-none absolute inset-x-4 top-0 h-px"
+              style={{ background: `linear-gradient(90deg, transparent, ${STATUS_ACCENT[status]}, transparent)` }}
+            />
+            <div className="flex items-center justify-between px-2 pb-2.5 pt-2">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_ACCENT[status] }} />
-                <span className="text-sm font-semibold">{status}</span>
+                <span className="h-2 w-2 rounded-[3px]" style={{ background: STATUS_ACCENT[status], boxShadow: `0 0 10px ${STATUS_ACCENT[status]}` }} />
+                <span className="text-[13px] font-semibold tracking-tight">{status}</span>
               </div>
-              <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-muted-foreground">{items.length}</span>
+              <span className="font-display text-sm tabular text-muted-foreground">{String(items.length).padStart(2, "0")}</span>
             </div>
-            <div className="flex min-h-[60px] flex-col gap-2">
+            <div className="flex min-h-[72px] flex-col gap-2">
+              {items.length === 0 && (
+                <div className="flex h-[72px] items-center justify-center rounded-xl border border-dashed border-white/[0.07] text-[11px] text-muted-foreground/60">
+                  Drop here
+                </div>
+              )}
               <AnimatePresence initial={false}>
                 {items.map((p) => (
                   <Card
@@ -242,7 +286,7 @@ function Board({
                 ))}
               </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
         );
       })}
     </div>
@@ -270,35 +314,49 @@ function Card({
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
         onClick={onEdit}
-        className={`group cursor-grab rounded-xl border bg-card p-3 shadow-card active:cursor-grabbing ${
-          due ? "border-amber-400/60" : "border-border/70"
-        } hover:border-primary/50`}
+        className="ob-card group cursor-grab p-3 pl-3.5 active:cursor-grabbing"
       >
+        <span className="absolute inset-y-2.5 left-0 w-[2px] rounded-r" style={{ background: STATUS_ACCENT[p.status] }} />
         <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold leading-tight">{p.business}</p>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            if (window.confirm(`Delete "${p.business}"?`)) onDelete();
-          }}
-          className="opacity-0 transition-opacity group-hover:opacity-100 text-muted-foreground hover:text-expense"
-          title="Delete"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="mt-1.5 flex flex-wrap gap-1">
-        {p.industry && <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-muted-foreground">{p.industry}</span>}
-        {p.area && <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-muted-foreground">{p.area}</span>}
-        {p.quoted != null && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">{formatGBP(p.quoted)}</span>}
-      </div>
-      {p.opportunity && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{p.opportunity}</p>}
-      {p.nextAction && (
-        <div className={`mt-2 flex items-center justify-between text-[11px] ${due ? "text-amber-400" : "text-muted-foreground"}`}>
-          <span className="truncate">↳ {p.nextAction}</span>
-          {p.nextActionDate && <span className="shrink-0 font-medium">{due ? "Due " : ""}{formatDate(p.nextActionDate)}</span>}
+          <p className="text-[13.5px] font-semibold leading-snug tracking-tight">{p.business}</p>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {p.quoted != null && (
+              <span className="font-display text-[13px] font-semibold tabular text-[hsl(205_96%_70%)]">{formatGBP(p.quoted)}</span>
+            )}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (window.confirm(`Delete "${p.business}"?`)) onDelete();
+              }}
+              className="-mr-1 rounded-md p-0.5 text-muted-foreground opacity-0 transition-[opacity,color] hover:text-expense focus-visible:opacity-100 group-hover:opacity-100"
+              title="Delete"
+              aria-label={`Delete ${p.business}`}
+            >
+              <IconX className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
-      )}
+        {(p.industry || p.area) && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {p.industry && <span className="ob-tag">{p.industry}</span>}
+            {p.area && <span className="ob-tag">{p.area}</span>}
+          </div>
+        )}
+        {p.opportunity && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{p.opportunity}</p>}
+        {p.nextAction && (
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.05] pt-2 text-[11px]">
+            <span className={`flex min-w-0 items-center gap-1 ${due ? "text-foreground/90" : "text-muted-foreground"}`}>
+              <IconArrow className="h-3 w-3 shrink-0 opacity-60" />
+              <span className="truncate">{p.nextAction}</span>
+            </span>
+            {p.nextActionDate && (
+              <span className={`shrink-0 tabular ${due ? "ob-due-chip" : "text-muted-foreground"}`}>
+                {due ? "Due " : ""}
+                {formatDate(p.nextActionDate)}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </motion.div>
   );
@@ -308,46 +366,55 @@ function Table({ prospects, onEdit, onDelete }: { prospects: Prospect[]; onEdit:
   const sorted = [...prospects].sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || a.business.localeCompare(b.business));
   const today = todayISO();
   return (
-    <div className="glass mt-5 overflow-hidden rounded-2xl">
-      <div className="max-h-[560px] overflow-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-card/95 backdrop-blur text-xs uppercase tracking-wide text-muted-foreground">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="ob-panel mt-6 overflow-hidden rounded-2xl"
+    >
+      <div className="max-h-[620px] overflow-auto">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="ob-thead sticky top-0 z-10 bg-[hsl(224_15%_10%/0.95)] backdrop-blur">
             <tr>
-              <th className="px-4 py-3 font-semibold">Business</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold">Next action</th>
-              <th className="px-4 py-3 font-semibold">Due</th>
-              <th className="px-4 py-3 text-right font-semibold">Quoted</th>
-              <th className="px-4 py-3" />
+              <th className="px-5 py-3.5 font-medium">Business</th>
+              <th className="px-5 py-3.5 font-medium">Status</th>
+              <th className="px-5 py-3.5 font-medium">Next action</th>
+              <th className="px-5 py-3.5 font-medium">Due</th>
+              <th className="px-5 py-3.5 text-right font-medium">Quoted</th>
+              <th className="px-5 py-3.5" />
             </tr>
           </thead>
           <tbody>
             {sorted.map((p) => {
               const due = ACTIVE_STATUSES.includes(p.status) && p.nextActionDate && p.nextActionDate <= today;
               return (
-                <tr key={p.id} className="group cursor-pointer border-t border-border/60 hover:bg-white/[0.03]" onClick={() => onEdit(p)}>
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{p.business}</div>
-                    <div className="text-xs text-muted-foreground">{[p.industry, p.area].filter(Boolean).join(" · ")}</div>
+                <tr key={p.id} className="group cursor-pointer border-t border-white/[0.05] transition-colors hover:bg-[hsl(213_94%_62%/0.04)]" onClick={() => onEdit(p)}>
+                  <td className="relative px-5 py-3.5">
+                    <span className="absolute inset-y-2 left-0 w-[2px] rounded-r opacity-0 transition-opacity group-hover:opacity-100" style={{ background: STATUS_ACCENT[p.status] }} />
+                    <div className="font-semibold tracking-tight">{p.business}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{[p.industry, p.area].filter(Boolean).join(" · ")}</div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2 py-0.5 text-xs">
-                      <span className="h-2 w-2 rounded-full" style={{ background: STATUS_ACCENT[p.status] }} />
+                  <td className="px-5 py-3.5">
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap text-xs">
+                      <span className="h-2 w-2 rounded-[3px]" style={{ background: STATUS_ACCENT[p.status] }} />
                       {p.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{p.nextAction || "—"}</td>
-                  <td className={`px-4 py-3 ${due ? "font-semibold text-amber-400" : "text-muted-foreground"}`}>{formatDate(p.nextActionDate)}</td>
-                  <td className="px-4 py-3 text-right tabular">{p.quoted != null ? formatGBP(p.quoted) : "—"}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-5 py-3.5 text-muted-foreground">{p.nextAction || "—"}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 tabular">
+                    {due ? <span className="ob-due-chip text-xs">{formatDate(p.nextActionDate)}</span> : <span className="text-muted-foreground">{formatDate(p.nextActionDate)}</span>}
+                  </td>
+                  <td className="px-5 py-3.5 text-right font-display font-medium tabular">{p.quoted != null ? formatGBP(p.quoted) : <span className="text-muted-foreground">—</span>}</td>
+                  <td className="px-5 py-3.5 text-right">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         if (window.confirm(`Delete "${p.business}"?`)) onDelete(p.id);
                       }}
-                      className="opacity-0 transition-opacity group-hover:opacity-100 text-muted-foreground hover:text-expense"
+                      className="rounded-md p-1 text-muted-foreground opacity-0 transition-[opacity,color] hover:text-expense focus-visible:opacity-100 group-hover:opacity-100"
+                      aria-label={`Delete ${p.business}`}
                     >
-                      ✕
+                      <IconX className="h-3.5 w-3.5" />
                     </button>
                   </td>
                 </tr>
@@ -356,6 +423,6 @@ function Table({ prospects, onEdit, onDelete }: { prospects: Prospect[]; onEdit:
           </tbody>
         </table>
       </div>
-    </div>
+    </motion.div>
   );
 }

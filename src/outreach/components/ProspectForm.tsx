@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { INDUSTRIES, SOURCES, STATUSES, type Prospect } from "@/outreach/types";
 import type { NewProspect } from "@/outreach/hooks/useProspects";
 import { todayISO } from "@/outreach/lib/format";
+import { IconX } from "./icons";
 
 interface Props {
   open: boolean;
@@ -66,20 +67,31 @@ export default function ProspectForm({ open, initial, onClose, onSubmit }: Props
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+          <div className="absolute inset-0 bg-[hsl(225_30%_3%/0.75)] backdrop-blur-sm" onClick={onClose} />
           <motion.form
             onSubmit={handleSubmit}
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            exit={{ opacity: 0, scale: 0.98, y: 8 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="glass relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6"
+            className="ob-panel relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl"
           >
-            <h2 className="font-display text-2xl font-bold">
-              {initial ? "Edit prospect" : "Add prospect"}
-            </h2>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#00cfff]/60 to-transparent" />
+            <div className="flex items-start justify-between gap-4 border-b border-white/[0.06] px-6 pb-5 pt-6">
+              <div>
+                <p className="ob-kicker">{initial ? "Prospect" : "New prospect"}</p>
+                <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight">
+                  {initial ? form.business || "Edit prospect" : "Add prospect"}
+                </h2>
+              </div>
+              <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground" aria-label="Close">
+                <IconX />
+              </button>
+            </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+            <Section title="The business" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Business name" full>
                 <input
                   autoFocus
@@ -113,6 +125,9 @@ export default function ProspectForm({ open, initial, onClose, onSubmit }: Props
               <Field label="Opportunity / what's wrong" full>
                 <input value={form.opportunity} onChange={(e) => set({ opportunity: e.target.value })} className={input} placeholder="No website; losing Google searches" />
               </Field>
+            </div>
+            <Section title="Contact" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Contact name">
                 <input value={form.contactName} onChange={(e) => set({ contactName: e.target.value })} className={input} placeholder="Tony" />
               </Field>
@@ -122,6 +137,9 @@ export default function ProspectForm({ open, initial, onClose, onSubmit }: Props
               <Field label="Phone">
                 <input value={form.phone} onChange={(e) => set({ phone: e.target.value })} className={input} placeholder="07..." />
               </Field>
+            </div>
+            <Section title="Pipeline" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Quoted (£)">
                 <input type="number" min="0" step="1" value={quotedStr} onChange={(e) => setQuotedStr(e.target.value)} className={input} placeholder="299" />
               </Field>
@@ -145,12 +163,13 @@ export default function ProspectForm({ open, initial, onClose, onSubmit }: Props
                 <input value={form.notes} onChange={(e) => set({ notes: e.target.value })} className={input} placeholder="Optional" />
               </Field>
             </div>
+            </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
+            <div className="flex justify-end gap-2 border-t border-white/[0.06] bg-[hsl(224_16%_7%/0.6)] px-6 py-4">
+              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                 Cancel
               </button>
-              <button type="submit" className="rounded-xl bg-gradient-brand px-5 py-2.5 text-sm font-bold text-white shadow-glow transition-transform hover:scale-[1.03]">
+              <button type="submit" className="ob-cta px-5 py-2.5">
                 {initial ? "Save changes" : "Add prospect"}
               </button>
             </div>
@@ -161,13 +180,21 @@ export default function ProspectForm({ open, initial, onClose, onSubmit }: Props
   );
 }
 
-const input =
-  "w-full rounded-xl border border-border bg-background/60 px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary";
+const input = "ob-input";
+
+function Section({ title }: { title: string }) {
+  return (
+    <div className="mb-3 mt-6 flex items-center gap-3 first:mt-0">
+      <span className="ob-kicker shrink-0">{title}</span>
+      <span className="h-px flex-1 bg-white/[0.06]" />
+    </div>
+  );
+}
 
 function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
   return (
-    <label className={`flex flex-col gap-1.5 ${full ? "col-span-2" : ""}`}>
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
+      <span className="text-xs font-medium text-foreground/70">{label}</span>
       {children}
     </label>
   );
