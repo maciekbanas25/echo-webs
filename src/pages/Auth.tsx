@@ -41,7 +41,10 @@ const Auth = () => {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      // Callers log in with a plain username: "coxy" signs in as coxy@team.echowebs.co.uk.
+      const login = email.trim().toLowerCase();
+      const address = login.includes("@") ? login : `${login}@team.echowebs.co.uk`;
+      const { error } = await supabase.auth.signInWithPassword({ email: address, password });
       if (error) throw error;
 
       toast({ title: "Signed in successfully!" });
@@ -60,19 +63,21 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Admin Sign In</CardTitle>
-          <CardDescription>Sign in to manage reviews. Access is restricted to administrators.</CardDescription>
+          <CardTitle>Sign In</CardTitle>
+          <CardDescription>Echo Webs team access only.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignIn} className="space-y-4">
             <div>
               <Input
-                type="email"
-                placeholder="Email"
+                type="text"
+                placeholder="Username or email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                autoComplete="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
               />
             </div>
             <div>
